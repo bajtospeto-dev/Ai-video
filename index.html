@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pocket AI Video Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pocket AI">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#08080c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2308080c'/><path d='M36 28v44l38-22z' fill='%238b5cf6'/></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2308080c'/><path d='M36 28v44l38-22z' fill='%238b5cf6'/></svg>">
+<style>
+:root{--bg:#08080c;--s1:#14141c;--s2:#1d1d28;--ln:#2a2a3a;--tx:#ececf4;--mu:#8a8aa0;--pu:#8b5cf6;--bl:#3b82f6;--er:#f87171;--ok:#4ade80}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.45 "Avenir Next","Helvetica Neue",system-ui,sans-serif}
+body{padding-top:env(safe-area-inset-top)}
+main{height:calc(100% - 66px - env(safe-area-inset-bottom));overflow-y:auto;padding:18px 16px 28px}
+.tab{display:none}.tab.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.tab.on{animation:none}}
+h1{font-size:28px;letter-spacing:-.02em;margin:4px 0 4px}
+h2{font-size:19px;margin:22px 0 8px}
+p{color:var(--mu);margin:6px 0 12px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(14,14,20,.94);backdrop-filter:blur(14px);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:11px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button b{font-size:19px;font-weight:400;line-height:1}
+nav button.on{color:#fff}nav button.on b{color:var(--pu)}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:10px 0}
+.card.off{opacity:.8;border-style:dashed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:linear-gradient(135deg,var(--pu),var(--bl));color:#fff;border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:600;width:100%;margin:6px 0}
+.btn.g{background:var(--s2);border:1px solid var(--ln);font-weight:500}
+.btn.sm{width:auto;padding:8px 12px;font-size:14px}
+.btn:disabled{opacity:.4}
+select,input[type=number],input[type=text],textarea{background:var(--s2);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:11px;font:inherit;width:100%}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--ln);color:var(--mu)}
+.tag.ok{color:var(--ok);border-color:#1f5c37}.tag.no{color:var(--er);border-color:#6b2a2a}
+canvas,video{width:100%;max-height:60vh;background:#000;border-radius:12px;display:block;object-fit:contain}
+progress{width:100%;height:8px;accent-color:var(--pu)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{background:var(--s2);color:var(--mu);border:1px solid var(--ln);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px}
+.chips button.on{color:#fff;border-color:var(--pu);background:#2a1f4d}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid video{max-height:none;aspect-ratio:9/16;object-fit:cover}
+small{color:var(--mu)}
+.hero{background:radial-gradient(120% 90% at 0 0,#2a1f4d,transparent 60%),radial-gradient(100% 80% at 100% 100%,#14284d,transparent 60%),var(--s1);border:1px solid var(--ln);border-radius:18px;padding:20px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+
+<section class="tab on" id="home">
+  <div class="hero">
+    <h1>Pocket AI Video Studio</h1>
+    <p>Everything runs in this browser tab on your iPhone. No accounts, no uploads, no tracking.</p>
+    <button class="btn" onclick="go('i2v')">Animate a photo</button>
+    <button class="btn g" onclick="go('editor')">Open editor</button>
+  </div>
+  <h2>What works today</h2>
+  <div class="card"><b>Photo to video</b> <span class="tag ok">AI, on-device</span><p>A depth model estimates distance for every pixel of your photo, then a camera move is rendered through that depth. This is 3D parallax from real AI depth, not a diffusion video model.</p></div>
+  <div class="card"><b>Editor</b> <span class="tag ok">works</span><p>Trim, merge, fades, filters, captions, resize, export.</p></div>
+  <div class="card off"><b>Text to video</b> <span class="tag no">unavailable</span><p>See the Generate tab for why.</p></div>
+  <div id="sysinfo" class="card"></div>
+</section>
+
+<section class="tab" id="gen">
+  <h1>Generate</h1>
+  <div class="card off">
+    <b>Text to video</b> <span class="tag no">unavailable on iPhone</span>
+    <p>Open video diffusion models (for example Wan 2.1 1.3B, CogVideoX, LTX-Video) need several gigabytes of weights and more working memory than Safari gives a web page. No browser runtime can run them today, and I won't fake it with animated gradients.</p>
+    <p>What does work: write your prompt below as a shot note, then use Photo to video to animate a still. Camera moves and style become real output there.</p>
+  </div>
+  <label>Shot note (saved on this device only)</label>
+  <textarea id="note" placeholder="Slow push-in on a neon street at night, rain on the lens"></textarea>
+  <button class="btn g" onclick="localStorage.setItem('note',$('#note').value);toast('Saved')">Save note</button>
+</section>
+
+<section class="tab" id="i2v">
+  <h1>Photo to video</h1>
+  <p>Depth AI runs on your device. The model downloads once, only after you approve it.</p>
+  <input type="file" id="photo" accept="image/*" hidden>
+  <button class="btn g" onclick="$('#photo').click()">Choose photo</button>
+  <div id="stagewrap" hidden>
+    <canvas id="gl"></canvas>
+    <button class="btn" id="depthBtn" onclick="runDepth()">Analyse depth</button>
+    <progress id="prog" value="0" max="100" hidden></progress>
+    <small id="status"></small>
+    <div id="ctl" hidden>
+      <label>Camera move</label>
+      <div class="chips" id="moves"></div>
+      <label>Format</label>
+      <div class="chips" id="fmts"></div>
+      <label>Length: <span id="durv">5</span> s</label>
+      <input type="range" id="dur" min="3" max="10" value="5" style="width:100%">
+      <label>Motion strength</label>
+      <input type="range" id="str" min="1" max="10" value="5" style="width:100%">
+      <button class="btn" id="renderBtn" onclick="renderI2V()">Render video</button>
+    </div>
+  </div>
+  <div id="i2vout"></div>
+</section>
+
+<section class="tab" id="editor">
+  <h1>Editor</h1>
+  <input type="file" id="clipin" accept="video/*" multiple hidden>
+  <button class="btn g" onclick="$('#clipin').click()">Add clips</button>
+  <div id="cliplist"></div>
+  <div id="edopts" hidden>
+    <label>Filter</label>
+    <select id="flt"><option value="">None</option><option>mono</option><option>warm</option><option>cool</option><option>vivid</option><option>cine</option></select>
+    <label>Size</label>
+    <select id="size"><option value="720x1280">Portrait 720×1280</option><option value="1280x720">Landscape 1280×720</option><option value="720x720">Square 720×720</option></select>
+    <label>Caption or subtitle</label>
+    <input type="text" id="cap" placeholder="Text shown on screen">
+    <div class="row"><div style="flex:1"><label>From (s)</label><input type="number" id="cs" value="0" min="0" step="0.5"></div><div style="flex:1"><label>To (s)</label><input type="number" id="ce" value="3" min="0" step="0.5"></div></div>
+    <label><input type="checkbox" id="fade" checked> Fade between clips</label>
+    <button class="btn" id="exBtn" onclick="exportEditor()">Export</button>
+    <small>Export plays your clips in real time while recording, so a 30 s edit takes about 30 s. Keep this screen open.</small>
+  </div>
+  <canvas id="edc" hidden></canvas>
+  <div id="edout"></div>
+</section>
+
+<section class="tab" id="vids">
+  <h1>My videos</h1>
+  <div id="vlist"></div>
+</section>
+
+<section class="tab" id="set">
+  <h1>Settings</h1>
+  <h2>Models</h2>
+  <div class="card">
+    <b>Depth Anything V2 Small</b> <span id="mtag" class="tag">not downloaded</span>
+    <p>Estimates depth from one photo. About 50 to 100 MB depending on precision; needs well under 1 GB of memory. Runs on WebGPU when Safari offers it, otherwise WebAssembly (slower).</p>
+    <div class="row"><button class="btn sm" onclick="loadDepth(true)">Download</button><button class="btn sm g" onclick="delModel()">Delete</button></div>
+  </div>
+  <div class="card off"><b>Video diffusion models</b> <span class="tag no">incompatible</span><p>Multi-gigabyte weights exceed what Safari allows a page to use.</p></div>
+  <div class="card off"><b>Text-to-image (SD-Turbo)</b> <span class="tag no">not included</span><p>About 2 GB, borderline on iPhone memory. Not built in this version.</p></div>
+  <h2>Storage</h2>
+  <div class="card"><div id="stor">Checking…</div><button class="btn g" onclick="wipe()">Delete all videos</button></div>
+  <h2>Privacy</h2>
+  <p>No servers of mine, no analytics, no accounts. The only network traffic is the model download you approve, from the public Hugging Face model host, plus the script library that loads it.</p>
+</section>
+
+</main>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const TABS=[['home','Home','◉'],['gen','Generate','✦'],['i2v','Photo','▣'],['editor','Editor','✂'],['vids','Videos','▶'],['set','Settings','⚙']];
+$('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}"><b>${t[2]}</b>${t[1]}</button>`).join('');
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+function go(id){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));if(id==='vids')listVids();if(id==='set')storage();$('main').scrollTop=0}
+function toast(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2a1f4d;border:1px solid var(--pu);padding:10px 16px;border-radius:99px;z-index:9';document.body.append(d);setTimeout(()=>d.remove(),2200)}
+go('home');
+$('#note').value=localStorage.getItem('note')||'';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- system info ---------- */
+const hasGPU='gpu' in navigator;
+const hasRec=typeof MediaRecorder!=='undefined';
+$('#sysinfo').innerHTML=`<b>This device</b><p>WebGPU: <span class="tag ${hasGPU?'ok':'no'}">${hasGPU?'available':'not available'}</span> Video recording: <span class="tag ${hasRec?'ok':'no'}">${hasRec?'available':'not available'}</span> Share to Photos: <span class="tag ${navigator.canShare?'ok':'no'}">${navigator.canShare?'available':'not available'}</span></p>`;
+
+/* ---------- IndexedDB ---------- */
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open('pavs',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function tx(m,f){const d=await dbp;return new Promise((res,rej)=>{const t=d.transaction('v',m);const r=f(t.objectStore('v'));t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)})}
+const saveVid=(blob,name)=>tx('readwrite',s=>s.add({blob,name,date:Date.now()}));
+const allVids=()=>tx('readonly',s=>s.getAll());
+const delVid=id=>tx('readwrite',s=>s.delete(id));
+async function listVids(){
+  const v=(await allVids()).reverse(),el=$('#vlist');
+  if(!v.length){el.innerHTML='<p>Nothing here yet. Render a photo or export an edit, then save it.</p>';return}
+  el.innerHTML='<div class="grid" id="vg"></div>';
+  v.forEach(x=>{const u=URL.createObjectURL(x.blob);const c=document.createElement('div');
+    c.innerHTML=`<video src="${u}" playsinline controls preload="metadata"></video><div class="row" style="margin-top:6px"><button class="btn sm">Save to Photos</button><button class="btn sm g">Delete</button></div>`;
+    const [b1,b2]=c.querySelectorAll('button');b1.onclick=()=>toPhotos(x.blob,x.name);b2.onclick=async()=>{await delVid(x.id);listVids()};$('#vg').append(c)})
+}
+async function toPhotos(blob,name){
+  const ext=blob.type.includes('mp4')?'mp4':'webm';
+  const f=new File([blob],(name||'video')+'.'+ext,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;a.click()}
+}
+async function storage(){
+  let t='';if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();t=`Using ${(e.usage/1e6).toFixed(0)} MB of about ${(e.quota/1e9).toFixed(1)} GB available to this app.`}else t='Storage estimate not supported.';
+  $('#stor').textContent=t;
+  const has=(await caches.keys()).some(k=>k.includes('transformers'));
+  $('#mtag').textContent=has?'downloaded':'not downloaded';$('#mtag').className='tag '+(has?'ok':'');
+}
+async function wipe(){if(!confirm('Delete every saved video?'))return;const v=await allVids();for(const x of v)await delVid(x.id);toast('Deleted');storage()}
+async function delModel(){const ks=await caches.keys();for(const k of ks)if(k.includes('transformers'))await caches.delete(k);pipe=null;toast('Model deleted');storage()}
+
+/* ---------- recorder ---------- */
+function mime(){for(const m of['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'])if(MediaRecorder.isTypeSupported(m))return m;return''}
+function startRec(canvas,audioStream){
+  const s=canvas.captureStream(30);if(audioStream)audioStream.getAudioTracks().forEach(t=>s.addTrack(t));
+  const ch=[],mt=mime(),r=new MediaRecorder(s,{mimeType:mt||undefined,videoBitsPerSecond:6e6});
+  r.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  const done=new Promise(res=>r.onstop=()=>res(new Blob(ch,{type:r.mimeType||'video/mp4'})));
+  r.start(500);return{stop:()=>{r.stop();return done}}
+}
+function showResult(el,blob,name){
+  const u=URL.createObjectURL(blob);
+  el.innerHTML=`<h2>Result</h2><video src="${u}" controls playsinline></video><div class="row"><button class="btn sm" id="r1">Save to Photos</button><button class="btn sm g" id="r2">Keep in My videos</button></div>`;
+  el.querySelector('#r1').onclick=()=>toPhotos(blob,name);
+  el.querySelector('#r2').onclick=async()=>{await saveVid(blob,name);toast('Saved')};
+}
+
+/* ---------- depth model ---------- */
+let pipe=null;
+const stat=m=>$('#status').textContent=m;
+async function loadDepth(fromSettings){
+  if(pipe)return pipe;
+  if(!confirm('Download the depth model (about 50 to 100 MB) from Hugging Face? It is stored on this device and runs offline afterwards.'))return null;
+  $('#prog').hidden=false;
+  try{
+    const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.0/+esm');
+    env.allowLocalModels=false;
+    const cb=p=>{if(p.status==='progress'){$('#prog').value=p.progress||0;stat('Downloading model '+Math.round(p.progress||0)+'%')}};
+    try{stat('Loading on WebGPU…');pipe=await pipeline('depth-estimation','onnx-community/depth-anything-v2-small',{device:'webgpu',dtype:'fp16',progress_callback:cb})}
+    catch(e){stat('WebGPU failed, using WebAssembly (slower)…');pipe=await pipeline('depth-estimation','onnx-community/depth-anything-v2-small',{device:'wasm',dtype:'q8',progress_callback:cb})}
+    stat('Model ready.');if(fromSettings)toast('Model ready');storage();return pipe
+  }catch(e){stat('Could not load the model: '+e.message+'. Check your connection and try again.');return null}
+  finally{$('#prog').hidden=true}
+}
+
+/* ---------- image to video ---------- */
+let img=null,depthCanvas=null,gl,prog,tex={},fmt=[720,1280],move='push';
+const MOVES={push:'Push in',pull:'Pull back',orbit:'Orbit',left:'Pan left',right:'Pan right',up:'Tilt up'};
+$('#moves').innerHTML=Object.entries(MOVES).map(([k,v])=>`<button data-k="${k}" class="${k==='push'?'on':''}">${v}</button>`).join('');
+$('#moves').onclick=e=>{const b=e.target.closest('button');if(!b)return;move=b.dataset.k;[...$('#moves').children].forEach(x=>x.classList.toggle('on',x===b));preview()};
+const FM={'Portrait':[720,1280],'Landscape':[1280,720],'Square':[720,720]};
+$('#fmts').innerHTML=Object.keys(FM).map((k,i)=>`<button data-k="${k}" class="${i?'':'on'}">${k}</button>`).join('');
+$('#fmts').onclick=e=>{const b=e.target.closest('button');if(!b)return;fmt=FM[b.dataset.k];[...$('#fmts').children].forEach(x=>x.classList.toggle('on',x===b));sizeGL();draw(0)};
+$('#dur').oninput=e=>$('#durv').textContent=e.target.value;
+
+$('#photo').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const bmp=await createImageBitmap(f);
+  const mx=1280,k=Math.min(1,mx/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  img=c;depthCanvas=null;$('#stagewrap').hidden=false;$('#ctl').hidden=true;$('#depthBtn').hidden=false;$('#i2vout').innerHTML='';stat('');
+  initGL();sizeGL();draw(0);
+};
+function initGL(){
+  const cv=$('#gl');gl=cv.getContext('webgl',{preserveDrawingBuffer:true});
+  if(!gl){stat('WebGL is not available in this browser.');return}
+  const vs=`attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
+  const fs=`precision highp float;varying vec2 v;uniform sampler2D im,dp;uniform vec2 off;uniform float z,ca,ia,hasd;
+  void main(){vec2 u=v-.5;if(ca>ia)u.y*=ia/ca;else u.x*=ca/ia;u/=z;u+=.5;
+  float d=hasd>.5?texture2D(dp,u).r:.5;u+=off*(d-.5);gl_FragColor=texture2D(im,clamp(u,0.,1.));}`;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const l=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  tex.im=mkTex(0,img);gl.uniform1i(gl.getUniformLocation(prog,'im'),0);
+  tex.dp=mkTex(1,img);gl.uniform1i(gl.getUniformLocation(prog,'dp'),1);
+}
+function mkTex(unit,src){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);return t}
+function sizeGL(){const c=$('#gl');c.width=fmt[0];c.height=fmt[1];gl&&gl.viewport(0,0,c.width,c.height)}
+function pose(e,s){ // e 0..1 eased, s strength 0..1
+  const k=s*.08;
+  switch(move){
+    case'push':return{z:1.08+.18*s*e,x:0,y:0};
+    case'pull':return{z:1.08+.18*s*(1-e),x:0,y:0};
+    case'orbit':return{z:1.1+.04*s,x:k*Math.sin(e*Math.PI*2),y:k*.4*Math.cos(e*Math.PI*2)};
+    case'left':return{z:1.1+.04*s,x:k*(1-2*e),y:0};
+    case'right':return{z:1.1+.04*s,x:k*(2*e-1),y:0};
+    default:return{z:1.1+.04*s,x:0,y:k*(1-2*e)};
+  }}
+function draw(t){
+  if(!gl)return;const c=$('#gl'),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,p=pose(e,$('#str').value/10);
+  const U=n=>gl.getUniformLocation(prog,n);
+  gl.uniform2f(U('off'),p.x,p.y);gl.uniform1f(U('z'),p.z);gl.uniform1f(U('ca'),c.width/c.height);gl.uniform1f(U('ia'),img.width/img.height);gl.uniform1f(U('hasd'),depthCanvas?1:0);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+let pv=null;
+function preview(){if(!depthCanvas)return;cancelAnimationFrame(pv);const t0=performance.now(),d=2000;const f=n=>{const t=((n-t0)%d)/d;draw(t);pv=requestAnimationFrame(f)};pv=requestAnimationFrame(f)}
+
+async function runDepth(){
+  const p=await loadDepth();if(!p)return;
+  $('#depthBtn').disabled=true;stat('Estimating depth…');
+  try{
+    const url=img.toDataURL('image/jpeg',.92);
+    const out=await p(url);const d=out.depth;
+    const c=document.createElement('canvas');c.width=d.width;c.height=d.height;
+    const id=c.getContext('2d').createImageData(d.width,d.height),ch=d.channels||1;
+    for(let i=0;i<d.width*d.height;i++){const v=d.data[i*ch];id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255}
+    c.getContext('2d').putImageData(id,0,0);depthCanvas=c;
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex.dp);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+    stat('Depth ready. Pick a move and render.');$('#ctl').hidden=false;$('#depthBtn').hidden=true;preview();
+  }catch(e){stat('Depth failed: '+e.message)}
+  $('#depthBtn').disabled=false;
+}
+async function renderI2V(){
+  if(!hasRec){toast('Video recording is not supported here');return}
+  cancelAnimationFrame(pv);$('#renderBtn').disabled=true;
+  const dur=+$('#dur').value*1000,rec=startRec($('#gl'));
+  await new Promise(res=>{const t0=performance.now();const f=n=>{const t=Math.min(1,(n-t0)/dur);draw(t);stat('Rendering '+Math.round(t*100)+'%');t<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+  const blob=await rec.stop();stat('Done.');showResult($('#i2vout'),blob,'photo-'+move);
+  $('#renderBtn').disabled=false;preview();
+}
+
+/* ---------- editor ---------- */
+let clips=[];
+$('#clipin').onchange=async e=>{
+  for(const f of e.target.files){
+    const u=URL.createObjectURL(f),v=document.createElement('video');v.preload='metadata';v.src=u;
+    await new Promise(r=>{v.onloadedmetadata=r;v.onerror=r});
+    clips.push({url:u,name:f.name,dur:v.duration||0,s:0,e:v.duration||0});
+  }
+  e.target.value='';drawClips();
+};
+function drawClips(){
+  $('#edopts').hidden=!clips.length;
+  $('#cliplist').innerHTML=clips.map((c,i)=>`<div class="card"><div class="row"><b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i+1}. ${c.name.replace(/</g,'&lt;')}</b><button class="btn sm g" data-a="up" data-i="${i}">↑</button><button class="btn sm g" data-a="rm" data-i="${i}">Remove</button></div>
+  <div class="row"><div style="flex:1"><label>Trim start (s)</label><input type="number" step="0.1" min="0" max="${c.dur}" value="${c.s.toFixed(1)}" data-a="s" data-i="${i}"></div><div style="flex:1"><label>Trim end (s)</label><input type="number" step="0.1" min="0" max="${c.dur}" value="${c.e.toFixed(1)}" data-a="e" data-i="${i}"></div></div><small>Length ${c.dur.toFixed(1)} s</small></div>`).join('');
+}
+$('#cliplist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(b.dataset.a==='rm')clips.splice(i,1);if(b.dataset.a==='up'&&i>0)[clips[i-1],clips[i]]=[clips[i],clips[i-1]];drawClips()};
+$('#cliplist').onchange=e=>{const t=e.target;if(!t.dataset.a||t.type!=='number')return;clips[+t.dataset.i][t.dataset.a]=Math.max(0,Math.min(+t.value,clips[+t.dataset.i].dur))};
+
+let actx,adst,asrc=new WeakMap();
+function applyFilter(c,x,w,h,f){
+  const o=(m,col,a)=>{x.globalCompositeOperation=m;x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';x.globalAlpha=1};
+  if(f==='mono')o('saturation','#000',1);
+  if(f==='warm')o('soft-light','#ff9a3c',.6);
+  if(f==='cool')o('soft-light','#3c8cff',.6);
+  if(f==='vivid'){x.globalCompositeOperation='saturation';x.fillStyle='#f00';x.globalAlpha=.45;x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';x.globalAlpha=1}
+  if(f==='cine'){o('soft-light','#1c6e8c',.5);o('overlay','#ff9a3c',.18);const g=x.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=g;x.fillRect(0,0,w,h)}
+}
+async function exportEditor(){
+  if(!hasRec){toast('Video recording is not supported here');return}
+  const cv=$('#edc'),[w,h]=$('#size').value.split('x').map(Number);cv.width=w;cv.height=h;cv.hidden=false;
+  const x=cv.getContext('2d'),v=document.createElement('video');v.playsInline=true;v.crossOrigin='anonymous';
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();await actx.resume();
+  adst=actx.createMediaStreamDestination();const src=actx.createMediaElementSource(v);src.connect(adst);
+  const rec=startRec(cv,adst.stream),flt=$('#flt').value,cap=$('#cap').value,cs=+$('#cs').value,ce=+$('#ce').value,fade=$('#fade').checked;
+  $('#exBtn').disabled=true;let tl=0;
+  for(const c of clips){
+    v.src=c.url;await new Promise(r=>{v.onloadeddata=r});v.currentTime=c.s;await new Promise(r=>{v.onseeked=r});
+    try{await v.play()}catch(e){toast('Tap Export again; Safari needs a fresh tap to play');break}
+    await new Promise(res=>{
+      const f=()=>{
+        const vw=v.videoWidth||w,vh=v.videoHeight||h,k=Math.max(w/vw,h/vh);
+        x.fillStyle='#000';x.fillRect(0,0,w,h);x.drawImage(v,(w-vw*k)/2,(h-vh*k)/2,vw*k,vh*k);
+        if(flt)applyFilter(cv,x,w,h,flt);
+        const lt=v.currentTime-c.s,len=c.e-c.s;
+        if(fade){const a=Math.max(0,.4-lt)/.4,b=Math.max(0,.4-(len-lt))/.4,m=Math.max(a,b);if(m>0){x.fillStyle=`rgba(0,0,0,${m})`;x.fillRect(0,0,w,h)}}
+        const T=tl+lt;
+        if(cap&&T>=cs&&T<=ce){x.font=`700 ${Math.round(w/16)}px "Avenir Next",sans-serif`;x.textAlign='center';x.lineWidth=Math.round(w/90);x.strokeStyle='#000';x.fillStyle='#fff';x.strokeText(cap,w/2,h*.86,w*.9);x.fillText(cap,w/2,h*.86,w*.9)}
+        stat2(`Exporting clip ${clips.indexOf(c)+1}/${clips.length}…`);
+        if(v.currentTime>=c.e||v.ended){v.pause();res()}else requestAnimationFrame(f)};
+      requestAnimationFrame(f)});
+    tl+=c.e-c.s;
+  }
+  const blob=await rec.stop();stat2('');cv.hidden=true;$('#exBtn').disabled=false;showResult($('#edout'),blob,'edit');
+}
+const stat2=m=>$('#edout').firstElementChild&&0||(window._s=m);
+</script>
+</body>
+</html>
